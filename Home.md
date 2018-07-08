@@ -12,8 +12,8 @@ npm i @robotandspark/ng-json-schema-form
 
 ### Add the ```NgJsonEditorModule``` to your app module or shared module
 ```typescript
-import { NgModule } from '@angular/core';
-import { AppComponent } from './app.component';
+import {NgModule} from '@angular/core';
+import {AppComponent} from './app.component';
 import {NgJsonEditorModule} from '../../projects/ng-json-schema-form/src/lib/ng-json-editor.module';
 import {CommonModule} from '@angular/common';
 import {BrowserAnimationsModule} from '@angular/platform-browser/animations';
