@@ -4,6 +4,12 @@
 ```
 npm i @robotandspark/ng-json-schema-form
 ```
+
+### Dependencies
+
+* Angular 6+ (Not tested with 5)
+* Material 6+
+
 ### Add the ```NgJsonEditorModule``` to your app module or shared module
 ```typescript
 import { NgModule } from '@angular/core';
