@@ -1,24 +1,12 @@
 You can create your own widgets, handlers, validators and error parsers by extending the built in ```DefaultWidgetRegistry```
 
-### Custom Registry
-```typescript
-export class CustomWidgetRegistry extends DefaultWidgetRegistry {
-  protected registerWidgets(): void {
-    super.registerWidgets();
-
-    this.register('[type=object][format=date]', MyCustomPickerComponent, MyCustomPickerContext.prototype);
-  }
-}
-```
-This lets you register new types or override existing types.
-
 ### Widget Context
 
 A widget context controls the initialisation of a widget, as an example you might want to load some data or
 create multiple form groups.
 
 ```typescript
-export class MyCustomPickerComponent extends WidgetContext<string> {
+export class StringWidgetContext extends WidgetContext<string> {
   private ctrl: FormControl;
 
   constructor(injector: Injector) {
@@ -60,6 +48,7 @@ ObjectWidgetContext
 StringEnumWidgetContext
 StringWidgetContext
 ```
+
 To create your component you will extend ```WidgetAbstractComponent<T>``` where T extends WidgetContext<T>, below is the provided String widget.
 
 ```typescript
@@ -94,5 +83,80 @@ import {StringWidgetContext} from '../context/string.widget.context';
 })
 export class WidgetStringComponent extends WidgetAbstractComponent<StringWidgetContext> {
 
+}
+```
+
+### Custom Registry
+You can now extend the ```DefaultWidgetRegistry``` and register your custom registry in your module like this.
+
+```typescript
+providers: [
+  {provide: WidgetRegistry, useClass: CustomWidgetRegistry}
+]
+```
+
+```typescript
+export class CustomWidgetRegistry extends DefaultWidgetRegistry {
+  protected registerWidgets(): void {
+    super.registerWidgets();
+
+    this.register('[type=object][format=date]', WidgetStringComponent, StringWidgetContext.prototype);
+  }
+}
+```
+This lets you register new types or override existing types.
+
+### Adding Extra Validators
+
+You can override the built in validation handler and call super to add extra validators that are not handled by default.
+
+```typescript
+export class DefaultWidgetRegistry extends WidgetRegistry {
+  public getFormValidator(schema: any, parentSchema: any, required: boolean): ValidatorFn | ValidatorFn[] {
+    const validators = super.getFormValidator(schema, parentSchema, required);
+
+    if (schema.min) {
+      validators.push(UniversalValidators.min(Number(schema.min)));
+    }
+
+    return validators;
+  }
+}
+```
+
+### Register Custom Formats
+
+You can register non standard formats, for instance you might want to add script as a format and render an
+ace editor instance instead of a text box, you can prevent schema validation from failing by registering the
+custom type.
+
+```typescript
+export class DefaultWidgetRegistry extends WidgetRegistry {
+  protected registerFormatters() {
+    super.registerFormatters();
+    this.registerFormat('script', {
+      // Validate, return false if invalid or always true
+      validate: (data) => true
+    });
+  }
+}
+```
+
+### Customise Error Messages
+
+You can handle validation error strings and override existing validation strings.
+
+```typescript
+export class DefaultWidgetRegistry extends WidgetRegistry {
+  public getValidatorError(key: string, controlName: string, schema: any, detail: any): string {
+    switch (key) {
+      case 'min':
+        return `Value should be >= ${detail.required}`;
+      case 'max':
+        return `Value should be <= ${detail.required}`;
+      default:
+        return super.getValidatorError(key, controlName, schema, detail);
+    }
+  }
 }
 ```
