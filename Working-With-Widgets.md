@@ -100,7 +100,7 @@ export class CustomWidgetRegistry extends DefaultWidgetRegistry {
   protected registerWidgets(): void {
     super.registerWidgets();
 
-    this.register('[type=object][format=date]', WidgetStringComponent, StringWidgetContext.prototype);
+    this.register('[type=string]', WidgetStringComponent, StringWidgetContext.prototype);
   }
 }
 ```
